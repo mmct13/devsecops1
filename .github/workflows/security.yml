@@ -32,4 +32,4 @@ jobs:
 
       # 5. SCA : Analyse des dépendances avec Safety
       - name: Scan des dépendances (SCA - Safety)
-        run: safety check
+        run: safety scan
