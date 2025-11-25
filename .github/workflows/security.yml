@@ -1,6 +1,5 @@
 name: Mon Pipeline DevSecOps
 
-# Déclencheur : Lance le pipeline à chaque "push" (envoi de code)
 on: [push]
 
 jobs:
@@ -8,28 +7,24 @@ jobs:
     runs-on: ubuntu-latest
     
     steps:
-      # 1. GitHub récupère ton code
       - name: Récupération du code
         uses: actions/checkout@v2
 
-      # 2. On installe Python sur la machine virtuelle de GitHub
       - name: Installation Python
         uses: actions/setup-python@v2
         with:
           python-version: '3.9'
 
-      # 3. On installe tes outils de sécurité + tes dépendances
       - name: Installation des outils
         run: |
           pip install --upgrade pip
-          pip install bandit safety
+          # On installe pip-audit à la place de safety
+          pip install bandit pip-audit
           pip install -r requirements.txt
 
-      # 4. SAST : Analyse du code avec Bandit
-      # Le pipeline s'arrêtera ici s'il trouve des failles (exit code 1)
       - name: Scan du code (SAST - Bandit)
         run: bandit -r app.py
 
-      # 5. SCA : Analyse des dépendances avec Safety
-      - name: Scan des dépendances (SCA - Safety)
-        run: safety scan
+      - name: Scan des dépendances (SCA - Pip-audit)
+        # pip-audit va scanner l'environnement pour trouver des failles
+        run: pip-audit
